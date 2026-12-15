@@ -1,0 +1,163 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  FAMILY
+  CAREGIVER
+  ADMIN
+}
+
+enum Tier {
+  COORDINATION
+  CLINICAL_OVERSIGHT
+  FULL_CONCIERGE
+}
+
+enum ProviderType {
+  CAREGIVER
+  NURSE
+  DOCTOR
+  HOSPITAL
+  HOSPICE
+  HOME_CARE_AGENCY
+}
+
+enum EnrollmentStatus {
+  PENDING
+  ACTIVE
+  PAUSED
+  ENDED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  phone        String?
+  role         Role
+  country      String?
+  createdAt    DateTime @default(now())
+
+  parents      Parent[]
+  provider     ProviderProfile?
+  notes        Note[]
+}
+
+model Parent {
+  id             String    @id @default(cuid())
+  familyId       String
+  family         User      @relation(fields: [familyId], references: [id])
+  fullName       String
+  dateOfBirth    DateTime?
+  county         String
+  town           String?
+  address        String?
+  livesAlone     Boolean   @default(false)
+  conditions     String?
+  allergies      String?
+  emergencyName  String?
+  emergencyPhone String?
+  createdAt      DateTime  @default(now())
+
+  enrollments    Enrollment[]
+  medications    Medication[]
+  appointments   Appointment[]
+  documents      Document[]
+  checkIns       DailyCheckIn[]
+  notes          Note[]
+}
+
+model ProviderProfile {
+  id              String       @id @default(cuid())
+  userId          String       @unique
+  user            User         @relation(fields: [userId], references: [id])
+  type            ProviderType
+  displayName     String
+  bio             String
+  services        String[]
+  county          String
+  areasServed     String[]
+  licenseNo       String?
+  yearsExperience Int?
+  verified        Boolean      @default(false)
+  createdAt       DateTime     @default(now())
+
+  enrollments     Enrollment[]
+}
+
+model Enrollment {
+  id         String           @id @default(cuid())
+  parentId   String
+  parent     Parent           @relation(fields: [parentId], references: [id])
+  providerId String?
+  provider   ProviderProfile? @relation(fields: [providerId], references: [id])
+  tier       Tier
+  status     EnrollmentStatus @default(PENDING)
+  startDate  DateTime?
+  createdAt  DateTime         @default(now())
+}
+
+model Medication {
+  id       String  @id @default(cuid())
+  parentId String
+  parent   Parent  @relation(fields: [parentId], references: [id])
+  name     String
+  dosage   String
+  schedule String
+  active   Boolean @default(true)
+}
+
+model Appointment {
+  id          String   @id @default(cuid())
+  parentId    String
+  parent      Parent   @relation(fields: [parentId], references: [id])
+  facility    String
+  doctor      String?
+  reason      String?
+  scheduledAt DateTime
+  completed   Boolean  @default(false)
+  outcome     String?
+}
+
+model Document {
+  id         String   @id @default(cuid())
+  parentId   String
+  parent     Parent   @relation(fields: [parentId], references: [id])
+  title      String
+  fileUrl    String
+  kind       String
+  uploadedAt DateTime @default(now())
+}
+
+model DailyCheckIn {
+  id          String   @id @default(cuid())
+  parentId    String
+  parent      Parent   @relation(fields: [parentId], references: [id])
+  date        DateTime @default(now())
+  wellness    Int
+  medsTaken   Boolean
+  ateMeals    Boolean
+  activity    String?
+  systolic    Int?
+  diastolic   Int?
+  bloodSugar  Float?
+  heartRate   Int?
+  observation String?
+}
+
+model Note {
+  id        String   @id @default(cuid())
+  parentId  String
+  parent    Parent   @relation(fields: [parentId], references: [id])
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id])
+  body      String
+  createdAt DateTime @default(now())
+}
