@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function Home() {
   return (
     <main className="min-h-screen flex flex-col items-center justify-center p-8 text-center">
@@ -7,6 +9,14 @@ export default function Home() {
         Know how Mum or Dad is doing today, not next week. Nurse-led care
         coordination for Kenyan families abroad.
       </p>
+      <div className="mt-8 flex gap-4">
+        <Link href="/signup" className="rounded bg-blue-900 px-5 py-2 text-white">
+          Get started
+        </Link>
+        <Link href="/login" className="rounded border border-blue-900 px-5 py-2 text-blue-900">
+          Log in
+        </Link>
+      </div>
     </main>
   );
 }
